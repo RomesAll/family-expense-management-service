@@ -1,0 +1,23 @@
+services:
+  postgresql:
+    image: postgres:15-alpine
+    container_name: postgresql-family-expense
+    restart: unless-stopped
+    hostname: postgresql
+    environment:
+      - POSTGRES_USER=$APP_POSTGRES__USER
+      - POSTGRES_PASSWORD=$APP_POSTGRES__PASSWORD
+      - POSTGRES_DB=$APP_POSTGRES__DB
+    ports:
+      - "5432:5432"
+    volumes:
+      - family_expense_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "family_expense_db"]
+      interval: 60s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  family_expense_data:
